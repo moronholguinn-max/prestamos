@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Empresa de Préstamos J&amp;M</title>
+  <style>
+    :root{
+      --bg:#0b0e1a; --bg-2:#0d1024; --panel: rgba(18,22,46,.55);
+      --text:#eef3ff; --muted:#a8b2d1; --border:#1a2350;
+      --accent:#8b5cf6; --accent2:#22d3ee; --ok:#10b981; --danger:#ef4444;
+      --shadow-1: 0 18px 50px rgba(2,8,23,.6);
+      --glow-a: 0 0 28px rgba(139,92,246,.45), 0 0 70px rgba(34,211,238,.15);
+      --glow-b: 0 0 24px rgba(34,211,238,.45), 0 0 60px rgba(139,92,246,.18);
+      --dup:#3b82f6;
+    }
+    *{ box-sizing:border-box } html,body{ height:100% }
+    body{
+      margin:0; color:var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial;
+      background:
+        radial-gradient(1200px 800px at 20% -10%, rgba(139,92,246,.22), transparent 60%),
+        radial-gradient(900px 600px at 110% 0%, rgba(34,211,238,.18), transparent 55%),
+        linear-gradient(180deg, #070915, var(--bg) 30%, var(--bg-2));
+      overflow-x:hidden;
+    }
+    .scene{position:fixed; inset:-10vh -10vw auto -10vw; height:60vh; pointer-events:none; z-index:0;
+      background:radial-gradient(40% 60% at 10% 10%, rgba(139,92,246,.20), transparent 60%),
+                 radial-gradient(40% 60% at 90% 0%, rgba(34,211,238,.20), transparent 60%);}
+    .orb,.orb2{position:absolute; width:520px; height:520px; border-radius:50%;
+      background:radial-gradient(circle at 35% 35%, rgba(255,255,255,.15), transparent 35%),
+                 conic-gradient(from 10deg, rgba(139,92,246,.6), rgba(34,211,238,.6), rgba(139,92,246,.6));
+      mix-blend-mode:screen; opacity:.35; filter: blur(2px) drop-shadow(var(--glow-a)); animation: float 18s ease-in-out infinite;}
+    .orb{left:-120px; top:-120px;} .orb2{right:-140px; top:-80px; animation-duration:22s;}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
+    .hex-overlay{position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.18;
+      background-image:
+      radial-gradient(circle at 50% 50%, rgba(139,92,246,.1), transparent 35%),
+      url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="190" viewBox="0 0 220 190"><defs><pattern id="h" width="110" height="95" patternUnits="userSpaceOnUse"><polygon points="55,0 110,27.5 110,67.5 55,95 0,67.5 0,27.5" fill="none" stroke="rgba(173,197,255,0.25)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#h)"/></svg>');
+      background-size: cover, 550px 475px; background-position:center;}
+    .container{ position:relative; z-index:1; max-width:1220px; margin-inline:auto; padding:28px 20px; }
+
+    header{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:22px; flex-wrap:wrap;}
+    h1{margin:0; display:flex; align-items:center; gap:.7rem; letter-spacing:.4px; font-weight:900;
+      font-size: clamp(1.4rem, 1.05rem + 2vw, 2.4rem);
+      background: linear-gradient(90deg, #e8f3ff 0%, #b2c9ff 40%, #e8f3ff 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow: 0 2px 22px rgba(139,92,246,.15);}
+    h1::before{content:""; width:12px; height:12px; border-radius:999px; background: radial-gradient(circle at 30% 30%, #a78bfa, #22d3ee);
+      box-shadow: 0 0 0 5px rgba(139,92,246,.18), 0 0 26px rgba(34,211,238,.45);}
+    .actions-bar{ display:flex; gap:10px; flex-wrap:wrap }
+    .btn{appearance:none; border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(18,22,46,.9), rgba(14,18,40,.9));
+      color:var(--text); padding:11px 14px; border-radius:14px; cursor:pointer; line-height:1; font-weight:800;
+      letter-spacing:.2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), var(--shadow-1);
+      transition: transform .06s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease, filter .2s ease;}
+    .btn:hover{ border-color: rgba(139,92,246,.55); box-shadow: var(--glow-b) } .btn:active{ transform: translateY(1px) scale(.99) }
+    .btn-accent{ border-color: rgba(139,92,246,.6); background: linear-gradient(180deg, rgba(139,92,246,.26), rgba(139,92,246,.12)); color:#f4f0ff }
+    .btn-ok{ border-color: rgba(16,185,129,.5); background: linear-gradient(180deg, rgba(16,185,129,.2), rgba(16,185,129,.08)) }
+    .btn-danger{ border-color: rgba(239,68,68,.55); background: linear-gradient(180deg, rgba(239,68,68,.18), rgba(239,68,68,.08)) }
+
+    /* === Searchbar === */
+    .searchbar{
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+      padding:8px; border:1px solid var(--border); border-radius:14px;
+      background: linear-gradient(180deg, rgba(18,22,46,.8), rgba(14,18,40,.8));
+      box-shadow: var(--shadow-1);
+    }
+    .searchbar input, .searchbar select{
+      appearance:none; border:1px solid var(--border); background:#0a122b; color:var(--text);
+      padding:10px 12px; border-radius:12px; font-weight:600; letter-spacing:.2px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+    .searchbar input{ min-width:240px }
+    .searchbar .count-pill{
+      font-size:.85rem; padding:6px 10px; border-radius:999px;
+      background: rgba(139,92,246,.14); border:1px solid rgba(139,92,246,.38);
+    }
+
+    .modules{ display:grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap:18px }
+    .module{ grid-column: span 12; border:1px solid var(--border); border-radius:18px; overflow:hidden;
+      background: var(--panel); box-shadow: 0 20px 55px rgba(7,12,24,.6), inset 0 1px 0 rgba(255,255,255,.04);
+      backdrop-filter: blur(8px);
+      transition: box-shadow .25s ease, transform .2s ease, border-color .25s ease; }
+    .module:hover{ border-color: rgba(139,92,246,.28); box-shadow: 0 24px 62px rgba(10,18,40,.65), 0 0 0 1px rgba(139,92,246,.08) inset }
+
+    .module-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 14px 16px; border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(148,163,184,.08), rgba(148,163,184,.03)),
+                  radial-gradient(50% 120% at 10% -50%, rgba(139,92,246,.25), transparent 65%); }
+    .module-title{ font-size:1.05rem; font-weight:900; letter-spacing:.3px; display:flex; align-items:center; gap:10px }
+    .module-title .dot{ width:10px; height:10px; border-radius:999px; background: var(--accent); box-shadow: 0 0 0 2px rgba(139,92,246,.35) }
+    .module-body{ padding: 12px 16px }
+    .scrollwrap{ overflow:auto; border-radius:14px; border:1px solid var(--border); box-shadow: inset 0 0 0 1px rgba(255,255,255,.03) }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; min-width:940px }
+    thead th{ position: sticky; top:0; z-index:2; text-align:left; font-weight:900; letter-spacing:.35px;
+      color:#dfe8ff; padding:12px 10px; font-size:.95rem; border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(6,12,28,.7), rgba(10,16,34,.92)),
+                  radial-gradient(140% 80% at 0% 0%, rgba(139,92,246,.22), transparent 60%),
+                  radial-gradient(140% 80% at 100% 0%, rgba(34,211,238,.18), transparent 60%); backdrop-filter: blur(4px); }
+    tbody td{ border-bottom:1px solid #1a2b56; padding: 10px; font-size:.95rem; vertical-align: middle;
+      transition: background .15s ease, outline-color .15s ease; }
+    tbody tr:nth-child(odd):not(.details-row):not(.summary-row) td{ background: rgba(12,18,42,.38) }
+    tbody tr:hover td[contenteditable="true"]{ outline: 1px dashed rgba(139,92,246,.45); outline-offset: 2px; background: rgba(13,25,60,.5) }
+    td[contenteditable="true"]{ cursor:text; border-radius: 8px } 
+    td.actions{ width:1%; white-space:nowrap }
+
+    /* ⤵ Mostrar botones de acciones solo al interactuar con la fila */
+    td.actions .btn{ 
+      opacity:0; pointer-events:none; transform: translateY(2px); 
+      transition: opacity .15s ease, transform .15s ease; 
+    }
+    tr:hover td.actions .btn, 
+    tr:focus-within td.actions .btn{
+      opacity:1; pointer-events:auto; transform: translateY(0);
+    }
+
+    .module-foot{ display:flex; justify-content:flex-end; gap:8px; padding: 12px 16px; border-top:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(2,6,23,.45), rgba(2,6,23,.25)); }
+
+    /* ======== DETALLES ======== */
+    tr.details-row td{
+      background: linear-gradient(180deg,#0c1536,#0b1230);
+      border-bottom:1px solid #233a74;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+      overflow: hidden;
+    }
+    .details-wrap{ display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; width:100% }
+    .details-title{ font-weight:900; letter-spacing:.2px; margin-right:auto; word-break: break-word }
+    .badge{ padding:2px 8px; border:1px solid var(--border); border-radius:999px; font-size:.8rem; color:#d2e8ff; background:#0a1638 }
+    .details-grid{ display:grid; gap:8px; width:100%; overflow:auto; max-height:340px }
+    .details-controls{ display:flex; gap:8px }
+    .drow{ display:grid; grid-template-columns: repeat(5, minmax(140px, 1fr)) auto; gap:8px; align-items:center; min-width:100% }
+    .dcell{ border:1px dashed rgba(139,92,246,.45); border-radius:10px; padding:8px; min-height:38px; transition: background .15s ease; word-break: break-word }
+    .dcell[contenteditable="true"]:focus{ outline:2px solid rgba(139,92,246,.65); background: rgba(16,32,78,.66) }
+    @media (max-width: 640px){ .drow{ grid-template-columns: 1fr } }
+
+    tr.summary-row td{ background: linear-gradient(180deg,#081433,#0a193a); border-top:1px solid #2a4c8a; border-bottom-color:#19305e; font-weight:900; }
+    .total-pill{ display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:12px;
+      background: rgba(139,92,246,.14); border:1px solid rgba(139,92,246,.38);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 0 22px rgba(139,92,246,.15); }
+    .total-dot{ width:8px; height:8px; border-radius:999px; background:var(--accent); box-shadow: 0 0 16px rgba(139,92,246,.9) }
+
+    /* NOTAS con detalles */
+    td[data-col="notas"].has-details {
+      border:2px solid var(--ok) !important; border-radius:10px;
+      box-shadow: 0 0 0 2px rgba(16,185,129,.22) inset; background-clip: padding-box;
+    }
+    /* CLIENTES duplicados */
+    td[data-col="clientes"].dup-client {
+      border:2px solid var(--dup) !important; border-radius:10px;
+      box-shadow: 0 0 0 2px rgba(59,130,246,.22) inset; background-clip: padding-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene"><div class="orb"></div><div class="orb2"></div></div>
+  <div class="hex-overlay"></div>
+
+  <div class="container">
+    <header>
+      <h1>Empresa de Préstamos J&amp;M</h1>
+      <div class="actions-bar">
+        <button id="createModuleBtn" class="btn btn-accent">➕ Crear Módulo</button>
+        <button id="exportBtn" class="btn">⬇️ Exportar JSON</button>
+        <button id="importBtn" class="btn">⬆️ Importar JSON</button>
+        <button id="excelBtn"  class="btn">📄 Guardar Excel</button>
+        <button id="staticBtn" class="btn btn-accent">🧊 Versión estática (HTML)</button>
+        <button id="hideAllBtn" class="btn">🫥 Ocultar todos los detalles</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none" />
+      </div>
+
+      <!-- 🔎 Barra de búsqueda -->
+      <div class="searchbar" role="search" aria-label="Filtro de búsqueda">
+        <input id="searchInput" type="search" placeholder="Buscar..." aria-label="Buscar texto" />
+        <select id="searchScope" aria-label="Dónde buscar">
+          <option value="all">Todas las columnas</option>
+          <option value="clientes">Clientes</option>
+          <option value="prestamo">Préstamo</option>
+          <option value="porcentaje">Porcentaje</option>
+          <option value="fecha">Fecha</option>
+          <option value="total">Total</option>
+          <option value="notas">Notas</option>
+        </select>
+        <button id="clearSearchBtn" class="btn">✖ Limpiar</button>
+        <span id="globalCount" class="count-pill" aria-live="polite">0 coincidencias</span>
+      </div>
+    </header>
+
+    <section id="modules" class="modules" aria-live="polite" aria-relevant="additions removals"></section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'moduleSheetData_v16';
+
+    const modulesEl = document.getElementById('modules');
+    const createBtn  = document.getElementById('createModuleBtn');
+    const exportBtn  = document.getElementById('exportBtn');
+    const importBtn  = document.getElementById('importBtn');
+    const excelBtn   = document.getElementById('excelBtn');
+    const staticBtn  = document.getElementById('staticBtn');
+    const hideAllBtn = document.getElementById('hideAllBtn');
+    const importFile = document.getElementById('importFile');
+
+    // 🔎 Filtro
+    const searchInput = document.getElementById('searchInput');
+    const searchScope = document.getElementById('searchScope');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const globalCountEl = document.getElementById('globalCount');
+    let currentFilter = { term:'', scope:'all' };
+
+    let isImporting = false;
+
+    /* ===================== Utilidades de formato ===================== */
+    const currencyFmt0 = new Intl.NumberFormat('es-CO', { style:'currency', currency:'COP', minimumFractionDigits:0, maximumFractionDigits:0 });
+
+    const normSpace = s => String(s || '').trim().replace(/\s+/g,' ');
+    const normKey   = s => normSpace(s).toLowerCase();
+
+    function parseNumber(raw){
+      if(raw == null) return 0;
+      const s = String(raw).trim().replace(/[\s ]/g,'').replace(/[.,](?=\d{3})/g,'').replace(/[^0-9\-]/g,'').replace(/(?!^)-/g,'');
+      const n = parseInt(s,10); return isNaN(n) ? 0 : n;
+    }
+    function parsePercent(raw){
+      if(raw == null) return 0;
+      const m = String(raw).trim().replace(',', '.').match(/-?\d+(\.\d+)?/);
+      return m ? Math.round(parseFloat(m[0]) || 0) : 0;
+    }
+    function formatCurrencyCell(cell){
+      const t = cell.textContent.trim(); if(!t) return;
+      cell.textContent = currencyFmt0.format(parseNumber(t));
+    }
+    function formatPercentCell(cell){
+      const t = cell.textContent.trim(); if(!t) return;
+      cell.textContent = `${parsePercent(t)}%`;
+    }
+    const isCurrencyCell = el => (el.dataset.col === 'prestamo' || el.dataset.col === 'total');
+
+    /* ===================== Cálculos ===================== */
+    function calculateRowTotal(tr){
+      const P = parseNumber(tr.querySelector('[data-col="prestamo"]')?.textContent ?? '');
+      const pInt = parsePercent(tr.querySelector('[data-col="porcentaje"]')?.textContent ?? '');
+      const totalCell = tr.querySelector('[data-col="total"]');
+      if(totalCell) totalCell.textContent = currencyFmt0.format(Math.round(P * (pInt/100)));
+    }
+
+    // 👉 Totales: si hay filtro, totaliza solo visibles
+    function updateModuleTotal(moduleWrapper, onlyVisible=false){
+      const tbody = moduleWrapper.querySelector('tbody');
+      tbody.querySelectorAll('tr.summary-row').forEach(r => r.remove());
+      let sum = 0;
+      Array.from(tbody.children).forEach(row => {
+        if(row.classList.contains('details-row') || row.classList.contains('summary-row')) return;
+        if(onlyVisible && row.hidden) return;
+        sum += parseNumber(row.querySelector('[data-col="prestamo"]')?.textContent ?? '');
+      });
+      const tr = document.createElement('tr');
+      tr.className = 'summary-row';
+      tr.innerHTML = `<td colspan="1"><span class="total-pill"><span class="total-dot"></span> Total Préstamos:</span>&nbsp;<span>${currencyFmt0.format(Math.round(sum))}</span></td><td colspan="6"></td>`;
+      tbody.appendChild(tr);
+    }
+
+    /* ===================== Detalles / Notas highlight ===================== */
+    function setNotesHighlightForRow(mainTr, hasDetails){
+      const notasCell = mainTr.querySelector('[data-col="notas"]');
+      if(notasCell) notasCell.classList.toggle('has-details', !!hasDetails);
+    }
+    function refreshAllNotesHighlights(container){
+      container.querySelectorAll('tbody tr').forEach(tr=>{
+        if(tr.classList.contains('details-row') || tr.classList.contains('summary-row')) return;
+        const hasDetails = tr.nextElementSibling && tr.nextElementSibling.classList.contains('details-row');
+        setNotesHighlightForRow(tr, hasDetails);
+      });
+    }
+    const collapseAllDetails = () => document.querySelectorAll('.details-row').forEach(dr => dr.hidden = true);
+
+    /* ===================== Índices de posición original ===================== */
+    function getNextOrigIndex(tbody){
+      let max = -1;
+      Array.from(tbody.children).forEach(r=>{
+        if(r.classList.contains('details-row') || r.classList.contains('summary-row')) return;
+        const v = parseInt(r.dataset.origIndex || '-1', 10);
+        if(v > max) max = v;
+      });
+      return max + 1;
+    }
+
+    /* ===================== Duplicados en CLIENTES ===================== */
+    function highlightAndGroupClientes(moduleWrapper){
+      const tbody = moduleWrapper.querySelector('tbody');
+      if(!tbody) return;
+
+      const blocks = [];
+      const children = Array.from(tbody.children);
+      for(let i=0;i<children.length;i++){
+        const row = children[i];
+        if(row.classList.contains('summary-row') || row.classList.contains('details-row')) continue;
+
+        if(row.dataset.origIndex == null){
+          row.dataset.origIndex = String(getNextOrigIndex(tbody));
+        }
+        const orig = parseInt(row.dataset.origIndex, 10);
+
+        const keyCell = row.querySelector('[data-col="clientes"]');
+        const keyText = normSpace(keyCell?.textContent || '');
+        const keyNorm = keyText ? normKey(keyText) : `__unique_${orig}`;
+        const details = row.nextElementSibling && row.nextElementSibling.classList.contains('details-row') ? row.nextElementSibling : null;
+        blocks.push({ key:keyText, keyNorm, main:row, details, orig });
+      }
+
+      const counts = blocks.reduce((m,b)=>{ if(!b.keyNorm.startsWith('__unique_')) m[b.keyNorm]=(m[b.keyNorm]||0)+1; return m; }, {});
+      blocks.forEach(b=> b.main.querySelector('[data-col="clientes"]')?.classList.remove('dup-client'));
+      blocks.forEach(b=>{ if(counts[b.keyNorm] >= 2){ b.main.querySelector('[data-col="clientes"]')?.classList.add('dup-client'); }});
+
+      const groups = {};
+      blocks.forEach(b=>{
+        const g = counts[b.keyNorm] >= 2 ? b.keyNorm : `__solo_${b.orig}`;
+        (groups[g] ||= []).push(b);
+      });
+
+      const groupOrder = Object.keys(groups).sort((g1,g2)=>{
+        const min1 = Math.min(...groups[g1].map(x=>x.orig));
+        const min2 = Math.min(...groups[g2].map(x=>x.orig));
+        return min1 - min2;
+      });
+      groupOrder.forEach(g=> groups[g].sort((a,b)=> a.orig - b.orig));
+
+      const summary = tbody.querySelector('.summary-row');
+      const frag = document.createDocumentFragment();
+      groupOrder.forEach(g=>{
+        groups[g].forEach(b=>{
+          frag.appendChild(b.main);
+          if(b.details) {
+            frag.appendChild(b.details);
+            b.details.hidden = b.details.hidden || b.main.hidden;
+          }
+        });
+      });
+      tbody.insertBefore(frag, summary || null);
+    }
+
+    /* ===================== Formato masivo ===================== */
+    function formatRow(tr){
+      if(tr.classList.contains('details-row') || tr.classList.contains('summary-row')) return;
+      const pCell = tr.querySelector('[data-col="porcentaje"]');
+      if(pCell && pCell.textContent.trim() !== '') formatPercentCell(pCell);
+      const prest = tr.querySelector('[data-col="prestamo"]');
+      if(prest && prest.textContent.trim() !== '') formatCurrencyCell(prest);
+      calculateRowTotal(tr);
+    }
+    function formatAllInsideModule(wrapper){
+      wrapper.querySelectorAll('tbody tr').forEach(formatRow);
+    }
+    function formatAllVisibleCells(){
+      document.querySelectorAll('.module').forEach(m=>{
+        formatAllInsideModule(m);
+        highlightAndGroupClientes(m);
+        updateModuleTotal(m);
+        refreshAllNotesHighlights(m);
+      });
+    }
+
+    /* ===================== Construcción UI ===================== */
+    createBtn.addEventListener('click', () => {
+      const name = window.prompt('Nombre del módulo:'); if(!name) return;
+      modulesEl.prepend(createModule({ title: name.trim(), rows: [] }));
+      saveAll();
+      applySearchFilter();
+    });
+
+    exportBtn.addEventListener('click', () => downloadJson(collectAll()));
+    importBtn.addEventListener('click', () => importFile.click());
+    staticBtn.addEventListener('click', () => {
+      const html = buildStaticHtml(collectAll());
+      const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      a.href = URL.createObjectURL(blob); a.download = `JM_version_estatica_${stamp}.html`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    });
+
+    /* 🫥 Botón global para colapsar todos los detalles */
+    hideAllBtn.addEventListener('click', () => {
+      collapseAllDetails();
+    });
+
+    importFile.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0]; if(!file) return;
+      try{
+        const text = await file.text(); const data = JSON.parse(text);
+        if(!data || !Array.isArray(data.modules)) throw new Error('Formato inválido');
+        modulesEl.innerHTML = '';
+        isImporting = true;
+        data.modules.forEach(m => modulesEl.appendChild(createModule(m)));
+        isImporting = false;
+
+        formatAllVisibleCells();
+        collapseAllDetails();                       // colapsar todo tras importar
+        refreshAllNotesHighlights(document);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        alert('Datos importados correctamente.');
+        applySearchFilter();
+      }catch(err){ console.error(err); alert('No se pudo importar el archivo.'); }
+      finally{ importFile.value = ''; }
+    });
+
+    excelBtn.addEventListener('click', () => {
+      const xml = buildExcelXml(collectAll());
+      const blob = new Blob([xml], {type: 'application/vnd.ms-excel'});
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      a.href = URL.createObjectURL(blob); a.download = `modulos_${stamp}.xls`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    });
+
+    function createModule(data){
+      const wrapper = document.createElement('article');
+      wrapper.className = 'module';
+      wrapper.dataset.detailCounter = '1';
+
+      wrapper.innerHTML = `
+        <div class="module-head">
+          <div class="module-title"><span class="dot" aria-hidden="true"></span><span>${escapeHtml(data.title)}</span></div>
+          <div class="head-actions"><button class="btn btn-danger" data-action="remove-module">Eliminar módulo</button></div>
+        </div>
+        <div class="module-body">
+          <div class="scrollwrap">
+            <table role="table" aria-label="Tabla de ${escapeHtml(data.title)}">
+              <thead>
+                <tr>
+                  <th data-col="clientes">Clientes</th>
+                  <th data-col="prestamo">Préstamo</th>
+                  <th data-col="porcentaje">Porcentaje</th>
+                  <th data-col="fecha">Fecha de Préstamo</th>
+                  <th data-col="total">Total a Pagar</th>
+                  <th data-col="notas">Notas</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="module-foot">
+          <div class="count-pill" aria-live="polite" data-module-count>0 visibles</div>
+          <button class="btn btn-ok" data-action="add-row">＋ Añadir fila</button>
+        </div>
+      `;
+
+      const tbody = wrapper.querySelector('tbody');
+
+      if(Array.isArray(data.rows) && data.rows.length){
+        data.rows.forEach(r => addRow(tbody, r, wrapper));
+        const maxSec = Math.max(0, ...data.rows.map(r => {
+          const name = r.detailsMeta?.name || ''; const m = (name.match(/(\d+)/)||[])[1];
+          return m ? parseInt(m) : 0; }));
+        wrapper.dataset.detailCounter = String(Math.max(1, maxSec + 1));
+      }else{
+        addRow(tbody, null, wrapper);
+      }
+
+      wrapper.querySelector('thead th[data-col="prestamo"]')
+        .addEventListener('dblclick', () => updateModuleTotal(wrapper));
+
+      wrapper.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button'); if(!btn) return;
+        const action = btn.dataset.action;
+        if(action === 'add-row'){
+          collapseAllDetails(); /* colapsa todos los detalles antes de añadir */
+          addRow(tbody, null, wrapper);
+          afterRowsChange(wrapper);
+          applySearchFilter();
+        }
+        if(action === 'remove-row'){
+          const tr = btn.closest('tr'); const next = tr?.nextElementSibling;
+          if(next && next.classList.contains('details-row')) next.remove();
+          tr?.remove();
+          afterRowsChange(wrapper);
+          applySearchFilter();
+        }
+        if(action === 'toggle-details'){
+          const mainTr = btn.closest('tr');
+          const next = mainTr.nextElementSibling;
+          if(next && next.classList.contains('details-row')){
+            next.hidden = !next.hidden; // abre/cierra manual
+            setNotesHighlightForRow(mainTr, true);
+          }else{
+            createDetailsRow(mainTr, wrapper, null, []);
+            setNotesHighlightForRow(mainTr, true);
+          }
+          saveAll();
+        }
+        if(action === 'remove-module'){
+          if(confirm('¿Eliminar este módulo completo?')){ wrapper.remove(); saveAll(); applySearchFilter(); }
+        }
+        if(action === 'add-detail-row'){
+          const detailsTr = btn.closest('tr.details-row');
+          detailsTr.querySelector('.details-rows') && addOneDetailSubRow(detailsTr.querySelector('.details-rows'));
+          saveAll();
+        }
+        if(action === 'remove-detail-subrow'){ btn.closest('.drow')?.remove(); saveAll(); }
+      });
+
+      // Formato + cálculo + agrupación al terminar de editar
+      wrapper.addEventListener('focusout', (e)=>{
+        const el = e.target;
+        if(!el || !el.matches('[contenteditable="true"]')) return;
+
+        if(isCurrencyCell(el)) formatCurrencyCell(el);
+        if(el.dataset.col === 'porcentaje') formatPercentCell(el);
+
+        if(el.dataset.col === 'prestamo' || el.dataset.col === 'porcentaje'){
+          calculateRowTotal(el.closest('tr'));
+        }
+        if(el.dataset.col === 'clientes'){
+          highlightAndGroupClientes(wrapper);
+        }
+
+        updateModuleTotal(wrapper);
+        refreshAllNotesHighlights(wrapper);
+        saveAll();
+        applySearchFilter();
+      });
+
+      afterRowsChange(wrapper);
+      return wrapper;
+    }
+
+    function afterRowsChange(wrapper){
+      formatAllInsideModule(wrapper);
+      highlightAndGroupClientes(wrapper);
+      updateModuleTotal(wrapper);
+      refreshAllNotesHighlights(wrapper);
+    }
+
+    function addRow(tbody, data = null, moduleWrapper){
+      const tr = document.createElement('tr');
+      tr.dataset.origIndex = String(getNextOrigIndex(tbody));
+      tr.innerHTML = `
+        <td contenteditable="true" spellcheck="false" data-col="clientes">${escapeHtml(data?.clientes ?? '')}</td>
+        <td contenteditable="true" spellcheck="false" data-col="prestamo">${escapeHtml(data?.prestamo ?? '')}</td>
+        <td contenteditable="true" spellcheck="false" data-col="porcentaje">${escapeHtml(data?.porcentaje ?? '')}</td>
+        <td contenteditable="true" spellcheck="false" data-col="fecha">${escapeHtml(data?.fecha ?? '')}</td>
+        <td contenteditable="true" spellcheck="false" data-col="total">${escapeHtml(data?.total ?? '')}</td>
+        <td contenteditable="true" spellcheck="false" data-col="notas">${escapeHtml(data?.notas ?? '')}</td>
+        <td class="actions">
+          <button class="btn" data-action="toggle-details" title="Mostrar/ocultar detalles">Detalles</button>
+          <button class="btn btn-danger" data-action="remove-row" title="Eliminar fila">Eliminar</button>
+        </td>
+      `;
+      const summary = tbody.querySelector('tr.summary-row');
+      summary ? tbody.insertBefore(tr, summary) : tbody.appendChild(tr);
+
+      if((data?.details && Array.isArray(data.details) && data.details.length) || data?.detailsMeta){
+        createDetailsRow(tr, moduleWrapper, data.detailsMeta || null, data.details || []);
+        setNotesHighlightForRow(tr, true);
+        const dr = tr.nextElementSibling;
+        if(dr && dr.classList.contains('details-row')) dr.hidden = true; // mantener oculto
+      } else {
+        setNotesHighlightForRow(tr, false);
+      }
+
+      formatRow(tr);
+    }
+
+    function toggleDetailsForRow(tr, moduleWrapper){
+      const next = tr.nextElementSibling;
+      if(next && next.classList.contains('details-row')){
+        next.hidden = !next.hidden;
+        setNotesHighlightForRow(tr, true);
+        return;
+      }
+      createDetailsRow(tr, moduleWrapper, null, []);
+      setNotesHighlightForRow(tr, true);
+    }
+
+    function createDetailsRow(tr, moduleWrapper, detailsMeta, detailsArray){
+      const tbody = tr.parentElement;
+      const detailsTr = document.createElement('tr');
+      detailsTr.className = 'details-row';
+
+      const name = detailsMeta?.name || `Sección ${moduleWrapper.dataset.detailCounter}`;
+      if(!detailsMeta){ moduleWrapper.dataset.detailCounter = String(parseInt(moduleWrapper.dataset.detailCounter||'1') + 1); }
+
+      detailsTr.innerHTML = `
+        <td colspan="7">
+          <div class="details-wrap">
+            <div class="details-title">${escapeHtml(name)} <span class="badge">Detalles</span></div>
+            <div class="details-controls"><button class="btn btn-ok" data-action="add-detail-row">＋ Agregar Fila</button></div>
+            <div class="details-grid"><div class="details-rows"></div></div>
+          </div>
+        </td>
+      `;
+
+      detailsTr.hidden = true; // siempre ocultos por defecto
+
+      tbody.insertBefore(detailsTr, tr.nextElementSibling);
+
+      const rowsWrap = detailsTr.querySelector('.details-rows');
+      (detailsArray||[]).forEach(one => addOneDetailSubRow(rowsWrap, one));
+    }
+
+    function addOneDetailSubRow(rowsWrap, data = null){
+      const div = document.createElement('div');
+      div.className = 'drow';
+      div.innerHTML = `
+        <div class="dcell" contenteditable="true" spellcheck="false" data-dcol="d1">${escapeHtml(data?.d1 ?? '')}</div>
+        <div class="dcell" contenteditable="true" spellcheck="false" data-dcol="d2">${escapeHtml(data?.d2 ?? '')}</div>
+        <div class="dcell" contenteditable="true" spellcheck="false" data-dcol="d3">${escapeHtml(data?.d3 ?? '')}</div>
+        <div class="dcell" contenteditable="true" spellcheck="false" data-dcol="d4">${escapeHtml(data?.d4 ?? '')}</div>
+        <div class="dcell" contenteditable="true" spellcheck="false" data-dcol="d5">${escapeHtml(data?.d5 ?? '')}</div>
+        <button class="btn btn-danger" data-action="remove-detail-subrow">Eliminar</button>
+      `;
+      rowsWrap.appendChild(div);
+    }
+
+    /* ===================== Persistencia / export ===================== */
+    function collectAll(){
+      const data = { modules: [] };
+      modulesEl.querySelectorAll('.module').forEach(module => {
+        const title = module.querySelector('.module-title span:last-child')?.textContent || '';
+        const rows = [];
+        const tbody = module.querySelector('tbody');
+        for(let i = 0; i < tbody.children.length; i++){
+          const row = tbody.children[i];
+          if(row.classList.contains('details-row') || row.classList.contains('summary-row')) continue;
+          const obj = {
+            clientes: getCell(row,'clientes'),
+            prestamo: getCell(row,'prestamo'),
+            porcentaje: getCell(row,'porcentaje'),
+            fecha: getCell(row,'fecha'),
+            total: getCell(row,'total'),
+            notas: getCell(row,'notas')
+          };
+          const next = row.nextElementSibling;
+          if(next && next.classList.contains('details-row')){
+            const name = next.querySelector('.details-title')?.childNodes?.[0]?.textContent?.trim() || 'Sección';
+            const detailRows = [];
+            next.querySelectorAll('.drow').forEach(dr => {
+              const d = {};
+              dr.querySelectorAll('[data-dcol]').forEach(cell => {
+                const v = cell.textContent.trim(); if(v!=='') d[cell.dataset.dcol] = v;
+              });
+              if(Object.keys(d).length) detailRows.push(d);
+            });
+            if(detailRows.length){ obj.detailsMeta = { name }; obj.details = detailRows; }
+          }
+          rows.push(obj);
+        }
+        data.modules.push({ title, rows });
+      });
+      return data;
+    }
+
+    function saveAll(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collectAll())); } catch(e){ console.error(e); } }
+
+    function loadAll(){
+      let parsed = null;
+      try{ parsed = JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){ parsed = null; }
+      if(!parsed || !Array.isArray(parsed.modules)) return;
+      modulesEl.innerHTML = '';
+      parsed.modules.forEach(m => modulesEl.appendChild(createModule(m)));
+      formatAllVisibleCells();
+      collapseAllDetails();                 // colapsar al abrir desde localStorage
+      refreshAllNotesHighlights(document);
+    }
+
+    function downloadJson(data){
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      a.href = url; a.download = `modulos_${stamp}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ===================== Excel XML ===================== */
+    function buildExcelXml(data){
+      const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const principal = [['Clientes','Préstamo','Porcentaje','Fecha de Préstamo','Total a Pagar','Notas']];
+      const detalle   = [['Módulo','#Fila','Sección','D1','D2','D3','D4','D5']];
+      data.modules.forEach(mod => {
+        mod.rows.forEach((r, idx) => {
+          const P = parseNumber(r.prestamo), pInt = parsePercent(r.porcentaje), total = Math.round(P*(pInt/100));
+          principal.push([ r.clientes, currencyFmt0.format(P), (r.porcentaje?`${pInt}%`:''), r.fecha, currencyFmt0.format(total), r.notas ]);
+          (r.details||[]).forEach(det => detalle.push([ mod.title, String(idx+1), r.detailsMeta?.name || 'Sección', det.d1??'',det.d2??'',det.d3??'',det.d4??'',det.d5??'' ]));
+        });
+      });
+      const rows = arr => arr.map(row=>`<Row>${row.map(c=>`<Cell><Data ss:Type="String">${esc(c)}</Data></Cell>`).join('')}</Row>`).join('');
+      return `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Styles><Style ss:ID="hdr"><Font ss:Bold="1"/><Interior ss:Color="#E5F2FF" ss:Pattern="Solid"/></Style></Styles>
+  <Worksheet ss:Name="Principal"><Table>${rows(principal)}</Table></Worksheet>
+  <Worksheet ss:Name="Detalles"><Table>${rows(detalle)}</Table></Worksheet>
+</Workbook>`;
+    }
+
+    /* ===================== Util varias ===================== */
+    const getCell = (tr, key) => tr.querySelector(`[data-col="${key}"]`)?.textContent || '';
+    const escapeHtml = str => String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+    /* ===================== Estático ===================== */
+    function buildStaticHtml(data){
+      const x = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+      const moduleSections = data.modules.map(mod => {
+        const rowsHtml = mod.rows.map((r) => {
+          const P = parseNumber(r.prestamo), pInt = parsePercent(r.porcentaje), totalCalc = Math.round(P * (pInt/100));
+          const prestOut = currencyFmt0.format(P), porcOut = (r.porcentaje && r.porcentaje.toString().trim() !== '') ? `${pInt}%` : '', totalOut = currencyFmt0.format(totalCalc);
+
+          let details = '';
+          if (Array.isArray(r.details) && r.details.length){
+            const keys = ['d1','d2','d3','d4','d5'];
+            const active = keys.filter(k => r.details.some(d => (d?.[k] ?? '').toString().trim() !== ''));
+            if(active.length){
+              const head = ['Sección', ...active.map(k => k.toUpperCase())].map(h => `<th>${x(h)}</th>`).join('');
+              const body = r.details.map(d => {
+                const cells = [x(r.detailsMeta?.name || 'Sección'), ...active.map(k => x(d?.[k] ?? ''))].map(td => `<td>${td}</td>`).join('');
+                return `<tr>${cells}</tr>`;
+              }).join('');
+              details = `
+                <tr class="details-row-static">
+                  <td colspan="6">
+                    <details class="details-static">
+                      <summary class="summary-like-btn">Detalles</summary>
+                      <div class="details-inner">
+                        <div class="details-title-static">${x(r.detailsMeta?.name || 'Sección')} <span class="badge">Detalles</span></div>
+                        <table class="details-table">
+                          <thead><tr>${head}</tr></thead>
+                          <tbody>${body}</tbody>
+                        </table>
+                      </div>
+                    </details>
+                  </td>
+                </tr>`;
+            }
+          }
+
+          return `
+            <tr>
+              <td>${x(r.clientes)}</td>
+              <td>${x(prestOut)}</td>
+              <td>${x(porcOut)}</td>
+              <td>${x(r.fecha)}</td>
+              <td>${x(totalOut)}</td>
+              <td>${x(r.notas)}</td>
+            </tr>${details}`;
+        }).join('');
+
+        const sumPrestamos = mod.rows.reduce((acc,r)=> acc + parseNumber(r.prestamo), 0);
+        const totalModulo = currencyFmt0.format(Math.round(sumPrestamos));
+
+        return `
+          <section class="module-static">
+            <div class="module-head-static">
+              <div class="dot"></div>
+              <h2>${x(mod.title)}</h2>
+            </div>
+            <div class="module-body-static">
+              <div class="scrollwrap">
+                <table aria-label="Tabla de ${x(mod.title)}">
+                  <thead>
+                    <tr>
+                      <th>Clientes</th>
+                      <th>Préstamo</th>
+                      <th>Porcentaje</th>
+                      <th>Fecha de Préstamo</th>
+                      <th>Total a Pagar</th>
+                      <th>Notas</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                    <tr class="summary-row">
+                      <td colspan="6"><span class="total-pill"><span class="total-dot"></span> Total Préstamos:&nbsp;${x(totalModulo)}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>`;
+      }).join('');
+
+      const stamp = new Date().toLocaleString('es-CO');
+
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Versión Estática - Empresa de Préstamos J&amp;M</title>
+  <style>
+    :root{ --bg:#0b0e1a; --bg-2:#0d1024; --panel: rgba(18,22,46,.55); --text:#eef3ff; --muted:#a8b2d1; --border:#1a2350; --accent:#8b5cf6; --accent2:#22d3ee; }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{ margin:0; color:#eef3ff; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(139,92,246,.22), transparent 60%), radial-gradient(900px 600px at 110% 0%, rgba(34,211,238,.18), transparent 55%), linear-gradient(180deg, #070915, var(--bg) 30%, var(--bg-2)); }
+    .container{max-width:1220px;margin:24px auto;padding:0 16px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    h1{margin:0;font-weight:900;letter-spacing:.4px;font-size:clamp(1.2rem,1rem + 2vw,2rem);
+      background: linear-gradient(90deg, #e8f3ff 0%, #b2c9ff 40%, #e8f3ff 100%); -webkit-background-clip:text;background-clip:text;color:transparent;}
+    .pill{font-size:.85rem;color:#eaf2ff;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.4); padding:6px 10px;border-radius:999px}
+    .note{font-size:.85rem;color:#a8b2d1}
+    .module-static{border:1px solid #1a2350;border-radius:16px;background:rgba(18,22,46,.55);margin-bottom:16px;overflow:hidden}
+    .module-head-static{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1a2350;background: linear-gradient(180deg, rgba(148,163,184,.08), rgba(148,163,184,.03));}
+    .module-head-static .dot{width:10px;height:10px;border-radius:999px;background:#8b5cf6}
+    .module-head-static h2{margin:0;font-size:1.05rem}
+    .module-body-static{padding:12px 14px}
+    .scrollwrap{overflow:auto;border-radius:14px;border:1px solid #1a2350}
+    table{width:100%;border-collapse:separate;border-spacing:0;min-width:940px}
+    thead th{position:sticky;top:0;z-index:1;text-align:left;font-weight:900;letter-spacing:.3px;color:#dfe8ff;padding:10px;border-bottom:1px solid #1a2350;background:rgba(6,12,28,.92)}
+    tbody td{border-bottom:1px solid #1a2b56;padding:10px;font-size:.95rem}
+    tr:nth-child(odd):not(.summary-row):not(.details-row-static) td{background:rgba(12,18,42,.38)}
+    .summary-row td{background:linear-gradient(180deg,#081433,#0a193a);border-top:1px solid #2a4c8a;font-weight:900}
+    .total-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.38)}
+    .total-dot{width:8px;height:8px;border-radius:999px;background:#8b5cf6}
+    .details-static{margin-top:8px}
+    .summary-like-btn{cursor:pointer;display:inline-block;padding:6px 12px;border-radius:12px;border:1px solid rgba(139,92,246,.45);background:rgba(139,92,246,.16);font-weight:800;user-select:none}
+    .details-inner{margin-top:10px;padding:10px;border:1px dashed rgba(139,92,246,.45);border-radius:12px;background:rgba(10,18,40,.45)}
+    .details-title-static{font-weight:900;margin-bottom:8px}
+    .badge{padding:2px 8px;border:1px solid #1a2350;border-radius:999px;font-size:.78rem;color:#d2e8ff;background:#0a1638;margin-left:6px}
+    .details-table{width:100%;border-collapse:separate;border-spacing:0}
+    .details-table thead th{background:#0b1433}
+    .details-table td,.details-table th{border-bottom:1px solid #1a2b56;padding:8px}
+    @media print{
+      body{background:#fff;color:#000}
+      .module-static{page-break-inside:avoid;background:#fff;border-color:#000}
+      thead th, tbody td{background:#fff;color:#000;border-color:#000}
+      .summary-row td{background:#fff}
+      .summary-like-btn{border-color:#000}
+      .details-inner{border-color:#000;background:#fff}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Empresa de Préstamos J&amp;M — Versión estática</h1>
+      <div class="pill">Solo lectura</div>
+    </header>
+    <p class="note">Generado el ${stamp}. Este archivo es independiente y solo permite desplegar/ocultar “Detalles”.</p>
+    ${moduleSections}
+  </div>
+</body>
+</html>`;
+    }
+
+    /* ===================== 🔎 Filtro de búsqueda ===================== */
+    function debounce(fn, wait=180){
+      let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), wait); };
+    }
+
+    function textOf(tr, col){
+      if(col==='all'){
+        const cols = ['clientes','prestamo','porcentaje','fecha','total','notas'];
+        return normKey(cols.map(c=>getCell(tr,c)).join(' '));
+      }
+      return normKey(getCell(tr, col));
+    }
+
+    function rowMatches(tr, term, scope){
+      if(!term) return true;
+      const hay = textOf(tr, scope);
+      return hay.includes(term);
+    }
+
+    function updateCountsAndTotals(){
+      let globalVisible = 0;
+      document.querySelectorAll('.module').forEach(m=>{
+        const tbody = m.querySelector('tbody');
+        let visibleRows = 0;
+        Array.from(tbody.children).forEach(row=>{
+          if(row.classList.contains('details-row') || row.classList.contains('summary-row')) return;
+          if(!row.hidden) visibleRows++;
+        });
+        const badge = m.querySelector('[data-module-count]');
+        if(badge) badge.textContent = `${visibleRows} visibles`;
+        globalVisible += visibleRows;
+        updateModuleTotal(m, currentFilter.term !== '');
+      });
+      globalCountEl.textContent = `${globalVisible} coincidencias`;
+    }
+
+    function applySearchFilter(){
+      const term = normKey(currentFilter.term);
+      const scope = currentFilter.scope;
+
+      document.querySelectorAll('.module').forEach(moduleWrapper=>{
+        const tbody = moduleWrapper.querySelector('tbody');
+        if(!tbody) return;
+
+        Array.from(tbody.children).forEach(row=>{
+          if(row.classList.contains('summary-row')) return;
+
+          if(row.classList.contains('details-row')){
+            /* FIX: respetar estado de detalles
+               - Si la fila principal está oculta ⇒ ocultar detalle.
+               - Si la principal está visible ⇒ NO forzar apertura/cierre (dejar como está). */
+            const prev = row.previousElementSibling;
+            if(prev && prev.hidden) row.hidden = true;
+            return;
+          }
+
+          const match = rowMatches(row, term, scope);
+          row.hidden = !match;
+
+          const next = row.nextElementSibling;
+          if(next && next.classList.contains('details-row')){
+            if(row.hidden) next.hidden = true;         // seguir a la principal cuando esta está oculta
+            // si la principal está visible, no tocamos 'next.hidden' (se respeta su estado)
+          }
+        });
+
+        highlightAndGroupClientes(moduleWrapper);
+      });
+
+      updateCountsAndTotals();
+    }
+
+    const debouncedSearch = debounce(()=>applySearchFilter(), 180);
+
+    searchInput.addEventListener('input', (e)=>{
+      currentFilter.term = e.target.value || '';
+      debouncedSearch();
+    });
+    searchScope.addEventListener('change', (e)=>{
+      currentFilter.scope = e.target.value || 'all';
+      applySearchFilter();
+    });
+    clearSearchBtn.addEventListener('click', ()=>{
+      searchInput.value=''; currentFilter.term=''; currentFilter.scope='all'; searchScope.value='all';
+      applySearchFilter();
+    });
+
+    /* ===================== Init ===================== */
+    loadAll();
+    window.addEventListener('beforeunload', saveAll);
+    if(searchInput.value.trim()!==''){
+      currentFilter.term = searchInput.value.trim();
+      currentFilter.scope = searchScope.value;
+      applySearchFilter();
+    }else{
+      updateCountsAndTotals();
+    }
+  </script>
+</body>
+</html>
